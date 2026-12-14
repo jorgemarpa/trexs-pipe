@@ -102,6 +102,8 @@ python trexs-pipe/generate_target_list.py \
 ### Purpose
 Bash wrapper around `roman-epsf/src/roman_epsf/scripts/build_program_epsf.py` to build a global `photutils` ePSF library across Roman WFI detectors using MAST L4 catalogs, `stpsf` warm-starting, per-CCD diagnostic plots, and the 18-detector WFI focal-plane mosaic.
 
+> **Note**: `build_program_epsf.py` / `roman-epsf-build` is **only available when `roman-lcs` is installed** alongside `roman-epsf[cli]`.
+
 ### Arguments
 
 | Flag | Description | Default |
