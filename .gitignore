@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.pytest_cache/
+batches/
+data/
+*.fits
+*.parquet
+*.npz
+*.tar.gz
+*.tar
+*.log
