@@ -1,3 +1,4 @@
+.env
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
@@ -11,3 +12,4 @@ data/
 *.tar.gz
 *.tar
 *.log
+.env_config
