@@ -140,22 +140,14 @@ def parse_args() -> argparse.Namespace:
         help="Keyword to include in output filenames (e.g. 'near_border' or 'border').",
     )
     parser.add_argument(
-        "--bright-mag",
-        type=float,
-        default=18.0,
-        help="Magnitude threshold below which sources are considered bright.",
-    )
-    parser.add_argument(
-        "--bright-size",
-        type=int,
-        default=31,
-        help="Cutout size in pixels for bright sources (mag < bright_mag).",
-    )
-    parser.add_argument(
-        "--default-size",
-        type=int,
-        default=25,
-        help="Cutout size in pixels for faint sources (mag >= bright_mag).",
+        "--cutout-size",
+        type=str,
+        default="flexible",
+        help=(
+            "Cutout size in pixels: 'flexible' (adaptive by brightness: "
+            "<18.5 mag -> 45px, 18.5-20.5 mag -> 35px, >=20.5 mag -> 25px) "
+            "or a fixed integer applied to all targets (e.g. 25, 35, 45)."
+        ),
     )
 
     # Diagnostic plotting flag selection
@@ -404,22 +396,62 @@ def main() -> None:
     # 4. Resolve Target IDs from standardized catalog column
     target_ids = cat_df["source_id"].astype(str).str.replace(" ", "_").to_numpy()
 
-    # 5. Determine Cutout Sizes (AB magnitudes preferred, else L2 flux equivalent of --bright-mag)
-    flux_col = f"{filter_upper.lower()}_flux"
-    if flux_col not in cat_df.columns and "f146_flux" in cat_df.columns:
-        flux_col = "f146_flux"
+    # 5. Determine Cutout Sizes ('flexible' adaptive by brightness, or fixed integer)
+    cutout_arg = str(args.cutout_size).strip().lower()
+    if cutout_arg == "flexible":
+        bright_mag, bright_size = 18.5, 45
+        mid_mag, mid_size = 20.5, 35
+        default_size = 25
 
-    if mag_col in cat_df.columns:
-        mags = pd.to_numeric(cat_df[mag_col], errors="coerce").to_numpy()
-        is_bright = np.isfinite(mags) & (mags < args.bright_mag)
-        cutout_sizes = np.where(is_bright, args.bright_size, args.default_size)
-    elif flux_col in cat_df.columns:
-        flux_thresh = float(convert_abmag_to_l2_flux(args.bright_mag, meta=phot_meta))
-        fluxes = pd.to_numeric(cat_df[flux_col], errors="coerce").to_numpy()
-        is_bright = np.isfinite(fluxes) & (fluxes > flux_thresh)
-        cutout_sizes = np.where(is_bright, args.bright_size, args.default_size)
+        flux_col = f"{filter_upper.lower()}_flux"
+        if flux_col not in cat_df.columns and "f146_flux" in cat_df.columns:
+            flux_col = "f146_flux"
+
+        if mag_col in cat_df.columns:
+            mags = pd.to_numeric(cat_df[mag_col], errors="coerce").to_numpy()
+        elif flux_col in cat_df.columns:
+            fluxes = pd.to_numeric(cat_df[flux_col], errors="coerce").to_numpy()
+            f_bright = float(convert_abmag_to_l2_flux(bright_mag, meta=phot_meta))
+            f_mid = float(convert_abmag_to_l2_flux(mid_mag, meta=phot_meta))
+            mags = np.where(
+                np.isfinite(fluxes) & (fluxes > f_bright),
+                bright_mag - 1.0,
+                np.where(
+                    np.isfinite(fluxes) & (fluxes > f_mid),
+                    0.5 * (bright_mag + mid_mag),
+                    mid_mag + 1.0,
+                ),
+            )
+        else:
+            mags = None
+
+        if mags is not None:
+            is_bright = np.isfinite(mags) & (mags < bright_mag)
+            is_mid = np.isfinite(mags) & (mags >= bright_mag) & (mags < mid_mag)
+            cutout_sizes = np.where(
+                is_bright,
+                bright_size,
+                np.where(is_mid, mid_size, default_size),
+            )
+            log.info(
+                f"Flexible cutout sizes: {int(np.sum(is_bright)):,} targets @ {bright_size}px (<{bright_mag} mag), "
+                f"{int(np.sum(is_mid)):,} @ {mid_size}px ({bright_mag}-{mid_mag} mag), "
+                f"{int(len(mags) - np.sum(is_bright) - np.sum(is_mid)):,} @ {default_size}px."
+            )
+        else:
+            cutout_sizes = np.full(len(cat_df), default_size, dtype=int)
+            log.info(f"No magnitude/flux column found; using default {default_size}px cutout size.")
     else:
-        cutout_sizes = np.full(len(cat_df), args.default_size, dtype=int)
+        try:
+            fixed_size = int(cutout_arg)
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid --cutout-size '{args.cutout_size}': expected 'flexible' or a positive integer."
+            ) from exc
+        if fixed_size <= 0:
+            raise ValueError(f"Invalid --cutout-size {fixed_size}: must be a positive integer.")
+        cutout_sizes = np.full(len(cat_df), fixed_size, dtype=int)
+        log.info(f"Using fixed cutout size {fixed_size}px for all {len(cat_df):,} targets.")
 
     # 5. Handle Target Limit if requested
     n_total = len(cat_df)
