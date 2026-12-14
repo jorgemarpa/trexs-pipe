@@ -38,9 +38,9 @@ export REPOS_DIR="${HOME}/trexs"   # Folder containing roman-cuts, roman-epsf, b
 mkdir -p "${PID_DIR}"/{catalogs,l2_prodlists,batches,epsf,figures/epsf,archives/sca${SCA_2},logs/sca${SCA_2}}
 ```
 
-If you have a MAST API token (optional for public datasets, required for proprietary programs), store it in an env file (e.g. `${HOME}/trexs/env_config/romcom_config.env` with `MAST_API_TOKEN=...`) and source it:
+If you have a MAST API token (optional for public datasets, required for proprietary programs), CRDS and STPSF configuration files, export the environment paths from a file (e.g. `${HOME}trexs-pipe/.env_config` with `MAST_API_TOKEN=...`) and source it:
 ```bash
-set -a && source "${HOME}/trexs/env_config/romcom_config.env" && set +a
+set -a && source "${HOME}trexs-pipe/.env_config" && set +a
 ```
 
 ---
