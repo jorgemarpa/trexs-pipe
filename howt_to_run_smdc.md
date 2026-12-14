@@ -100,7 +100,7 @@ From your interactive compute node, query MAST once across all 18 detectors (`1-
 
 ```bash
 cd "${REPOS_DIR}"
-python trexs-pipeline/precompute_products_l2.py \
+python trexs-pipe/precompute_products_l2.py \
     --pid "${PID}" \
     --filter "${FILTER}" \
     --detector all \
@@ -161,7 +161,7 @@ Generate chunked target batch files (`500` targets per batch by default, or over
 export BATCH_SIZE="500"
 
 cd "${REPOS_DIR}"
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid "${PID}" \
     --sca "${SCA}" \
     --filter "${FILTER}" \
@@ -225,7 +225,7 @@ sbatch \
     --output="${PID_DIR}/logs/sca${SCA_2}/slurm-%x-%A_%a.out" \
     --error="${PID_DIR}/logs/sca${SCA_2}/slurm-%x-%A_%a.err" \
     --export="ALL,PID=${PID},DETECTOR=${SCA},FILTER=${FILTER},EXECUTION_PLAN=${EXEC_PLAN},BATCH_DIR=${PID_DIR}/batches,CATALOG_FILE=${CATALOG_FILE},CONDA_PACK_TAR=${REPOS_DIR}/env_config/conda_env_roman-trexs-uv.tar.gz" \
-    trexs-pipeline/run_pipeline_slurm_array.sh \
+    trexs-pipe/run_pipeline_slurm_array.sh \
     --data-dir "${DATA_DIR}" \
     --output-base-dir "${DATA_DIR}"
 ```
@@ -252,7 +252,7 @@ aws s3 sync "${PID_DIR}/archives/sca${SCA_2}/" "s3://<your-bucket>/<prefix>/pid$
 If your S3 bucket is mounted locally on SMDC (e.g. `/mnt/smdc-rom-com-ops/rrn-ops/${USER_NAME}` also accessible from the RRN-ROMCOM group):
 ```bash
 for f in "${PID_DIR}/batches/targets_pid${PID_5}_sca${SCA_2}_batch"*.txt; do
-    bash trexs-pipeline/run_batch_local.sh --smdc \
+    bash trexs-pipe/run_batch_local.sh --smdc \
         -f "$f" \
         -p "${PID}" -d "${SCA}" -b "${FILTER}" \
         --data-dir "${DATA_DIR}" \

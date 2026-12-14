@@ -7,7 +7,7 @@
 # individual FITS/PNG/log files to run_batch_local.sh without pushing to S3.
 #
 # Usage:
-#   sbatch trexs-pipeline/run_pipeline_slurm.sh [--execution-plan N] <batch_file_path> [extra run_batch_local.sh options]
+#   sbatch trexs-pipe/run_pipeline_slurm.sh [--execution-plan N] <batch_file_path> [extra run_batch_local.sh options]
 # ==============================================================================
 
 #SBATCH --nodes=1
@@ -42,7 +42,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [ "$IS_HELP" != "1" ]; then
-    : "${TARGETS_FILE:?Usage: sbatch trexs-pipeline/run_pipeline_slurm.sh [--execution-plan N] <batch_file_path> [extra options]}"
+    : "${TARGETS_FILE:?Usage: sbatch trexs-pipe/run_pipeline_slurm.sh [--execution-plan N] <batch_file_path> [extra options]}"
 fi
 
 # Default SMDC configuration (overridable via environment or extra CLI flags)
@@ -70,8 +70,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN_BATCH_SCRIPT="${SCRIPT_DIR}/run_batch_local.sh"
 if [ -n "${SLURM_SUBMIT_DIR:-}" ]; then
-    if [ -f "${SLURM_SUBMIT_DIR}/trexs-pipeline/run_batch_local.sh" ]; then
-        RUN_BATCH_SCRIPT="${SLURM_SUBMIT_DIR}/trexs-pipeline/run_batch_local.sh"
+    if [ -f "${SLURM_SUBMIT_DIR}/trexs-pipe/run_batch_local.sh" ]; then
+        RUN_BATCH_SCRIPT="${SLURM_SUBMIT_DIR}/trexs-pipe/run_batch_local.sh"
     elif [ -f "${SLURM_SUBMIT_DIR}/run_batch_local.sh" ]; then
         RUN_BATCH_SCRIPT="${SLURM_SUBMIT_DIR}/run_batch_local.sh"
     fi

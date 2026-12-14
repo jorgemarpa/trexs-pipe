@@ -95,13 +95,13 @@ def parse_args() -> argparse.Namespace:
         "--output",
         type=str,
         default=None,
-        help="Output target text file (full mode). Default: trexs-pipeline/targets_pid{pid:05d}_sca{sca:02d}.txt.",
+        help="Output target text file (full mode). Default: trexs-pipe/targets_pid{pid:05d}_sca{sca:02d}.txt.",
     )
     parser.add_argument(
         "--output-dir",
         type=str,
         default=None,
-        help="Directory to save batch files (batch mode). Default: trexs-pipeline/batches/.",
+        help="Directory to save batch files (batch mode). Default: trexs-pipe/batches/.",
     )
 
     # Batch chunking options

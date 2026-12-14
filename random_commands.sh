@@ -1,6 +1,6 @@
 ### single batch example
-bash trexs-pipeline/run_batch_local.sh --smdc \
-    -f /home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh --smdc \
+    -f /home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch0001.txt \
     --catalog /home/jimartin/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
     --data-dir /home/jimartin/romcom \
     -p 1055 \
@@ -17,9 +17,9 @@ bash trexs-pipeline/run_batch_local.sh --smdc \
 ### for loop SMDC batch processing
 for i in $(seq 7 20); do
     batch=$(printf "batch%04d" "$i")
-    target_file="/home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_${batch}.txt"
+    target_file="/home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_${batch}.txt"
     echo "=== Running ${batch} ==="
-    bash trexs-pipeline/run_batch_local.sh --smdc \
+    bash trexs-pipe/run_batch_local.sh --smdc \
         -f "$target_file" \
         --catalog /home/jimartin/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
         --data-dir /home/jimartin/romcom \
@@ -36,8 +36,8 @@ done
 
 
 ## xargs version
-seq 1 20 | xargs -I {} printf "/home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch%04d.txt\n" {} \
-| xargs -P 1 -I {} bash trexs-pipeline/run_batch_local.sh --smdc \
+seq 1 20 | xargs -I {} printf "/home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch%04d.txt\n" {} \
+| xargs -P 1 -I {} bash trexs-pipe/run_batch_local.sh --smdc \
     -f {} \
     --catalog /home/jimartin/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
     --data-dir /home/jimartin/romcom \
@@ -56,7 +56,7 @@ salloc --nodes=1 --ntasks=1 --cpus-per-task=12 --time=4:00:00 --partition=cpu-lg
 
 
 # job array version
-sbatch trexs-pipeline/run_pipeline_slurm_array.sh \
+sbatch trexs-pipe/run_pipeline_slurm_array.sh \
     --catalog /home/jimartin/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
     --data-dir /home/jimartin/romcom \
     -p 1055 \
@@ -68,7 +68,7 @@ sbatch trexs-pipeline/run_pipeline_slurm_array.sh \
     --use-dumo
 
 # single job
-sbatch trexs-pipeline/run_pipeline_slurm.sh /home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch0001.txt
+sbatch trexs-pipe/run_pipeline_slurm.sh /home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch0001.txt
 
 
 ### conda pack env
@@ -76,7 +76,7 @@ conda-pack -p "$CONDA_PREFIX" --ignore-editable-packages -o env_config/conda_env
 
 
 ## sumary tables
-python trexs-pipeline/process_lightcurve_summary.py \
+python trexs-pipe/process_lightcurve_summary.py \
     --smdc \
     --pid 1055 \
     --sca 2 \
@@ -89,9 +89,9 @@ python trexs-pipeline/process_lightcurve_summary.py \
 ### for loop local batch processing
 for i in $(seq 2 251); do
     batch=$(printf "batch%04d" "$i")
-    target_file="/Users/jimartin/Work/ROMAN/TRExS/repos/trexs-pipeline/batches/targets_pid01055_sca02_${batch}.txt"
+    target_file="/Users/jimartin/Work/ROMAN/TRExS/repos/trexs-pipe/batches/targets_pid01055_sca02_${batch}.txt"
     echo "=== Running ${batch} ==="
-    bash trexs-pipeline/run_batch_local.sh \
+    bash trexs-pipe/run_batch_local.sh \
         -f "$target_file" \
         --catalog /Users/jimartin/Work/ROMAN/data/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
         -p 1055 \
@@ -107,8 +107,8 @@ done
 
 
 ## local batch LC extraction 
-bash trexs-pipeline/run_batch_local.sh \
-    -f /Users/jimartin/Work/ROMAN/TRExS/repos/trexs-pipeline/batches/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh \
+    -f /Users/jimartin/Work/ROMAN/TRExS/repos/trexs-pipe/batches/targets_pid01055_sca02_batch0001.txt \
     -j 10 \
     --cutout-workers 16 \
     -p 1055 \
@@ -138,7 +138,7 @@ roman-lc-extract \
 
 ## creating ePSF library
 # Local workstation
-bash trexs-pipeline/build_epsf_library.sh --local -p 1055 -b F146 -j 6
+bash trexs-pipe/build_epsf_library.sh --local -p 1055 -b F146 -j 6
 
 # SMDC compute node
-bash trexs-pipeline/build_epsf_library.sh --smdc -p 1055 -b F146 -j 6
+bash trexs-pipe/build_epsf_library.sh --smdc -p 1055 -b F146 -j 6

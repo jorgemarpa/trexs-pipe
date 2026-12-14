@@ -15,7 +15,7 @@ This workflow uses a modular pipeline:
 ## Directory Structure & Products
 
 ```text
-trexs-pipeline/
+trexs-pipe/
 ├── README.md                      # Documentation
 ├── precompute_products_l2.py      # Stage 0: precompute paginated MAST L2 product lists per detector
 ├── generate_target_list.py        # Stage 1: catalog parser, footprint filter & target/batch generator
@@ -54,14 +54,14 @@ When `roman-lcs` loads this file (or when passed via `--image-list`), it filters
 #### Examples:
 ```bash
 # Precompute F146 L2 product lists for all 18 WFI detectors (PID 1055)
-python trexs-pipeline/precompute_products_l2.py \
+python trexs-pipe/precompute_products_l2.py \
     --pid 1055 \
     --filter F146 \
     --detector all \
     --workers 2
 
 # Precompute a single detector or range and also write Parquet
-python trexs-pipeline/precompute_products_l2.py \
+python trexs-pipe/precompute_products_l2.py \
     --pid 1055 \
     --filter F146 \
     --detector 1-4 \
@@ -69,7 +69,7 @@ python trexs-pipeline/precompute_products_l2.py \
     --overwrite
 
 # SMDC host node targeting /home/jimartin/romcom/pid01055/l2_prodlists/
-python trexs-pipeline/precompute_products_l2.py \
+python trexs-pipe/precompute_products_l2.py \
     --pid 1055 \
     --filter F146 \
     --detector all \
@@ -101,7 +101,7 @@ python trexs-pipeline/precompute_products_l2.py \
 
 #### Full Target List Example (Default `MATCHUP.MASTER.XYM`):
 ```bash
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 \
     --sca 2 \
     --filter F146 \
@@ -117,7 +117,7 @@ If running the above command in the SMDC from a host node, run this:
 set -a && source /home/jimartin/trexs/env_config/romcom_config.env && set +a
 export ROMAN_ENV="smdc"
 
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 \
     --sca 2 \
     --filter F146 \
@@ -125,7 +125,7 @@ python trexs-pipeline/generate_target_list.py \
     --catalog /home/jimartin/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
     --batch \
     --batch-size 1000 \
-    --output-dir /home/jimartin/trexs/trexs-pipeline/pid01055-1 \
+    --output-dir /home/jimartin/trexs/trexs-pipe/pid01055-1 \
     --plot-prob 0.002 \
     --default-size 25 \
     --bright-size 31 \
@@ -136,38 +136,38 @@ python trexs-pipeline/generate_target_list.py \
 #### Batch Generation Examples:
 ```bash
 # 1. Default local MATCHUP.MASTER.XYM -> 1,000-target batches
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 --sca 2 --filter F146 \
     --batch --batch-size 1000 --plot-prob 0.001 \
-    --output-dir trexs-pipeline/batches
+    --output-dir trexs-pipe/batches
 
 # 2. Random 500-target batch within AB magnitude range [18, 21]
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 --sca 2 --filter F146 \
     --mag-min 18 --mag-max 21 --random-sample \
     --batch --batch-size 500 --max-batches 1 \
-    --keyword mag18_21 --output-dir trexs-pipeline/batches
+    --keyword mag18_21 --output-dir trexs-pipe/batches
 
 # 3. Explicit local CSV catalog
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 --sca 2 --filter F146 \
     --catalog 01055_sca02_clean_export.csv \
-    --batch --batch-size 1000 --output-dir trexs-pipeline/batches
+    --batch --batch-size 1000 --output-dir trexs-pipe/batches
 
 # 4. Remote MAST L4 catalog matched to reference ASDF exposure
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 --sca 2 --filter F146 \
     --l4 \
-    --batch --batch-size 1000 --output-dir trexs-pipeline/batches
+    --batch --batch-size 1000 --output-dir trexs-pipe/batches
 ```
 
 #### Near-Border Target Batches:
 To extract stars inside active pixels ($0 \le x, y < 4088$) within `--safe-margin` of the detector edge:
 ```bash
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 --sca 2 --filter F146 \
     --border-only --batch --batch-size 500 \
-    --keyword near_border --output-dir trexs-pipeline/batches
+    --keyword near_border --output-dir trexs-pipe/batches
 ```
 Batch filenames are formatted with 4-digit zero-padded indices (e.g., `targets_pid01055_sca02_batch0001.txt`, `targets_pid01055_sca02_near_border_batch0001.txt`), with schema:
 ```text
@@ -201,8 +201,8 @@ For multi-core local runs or interactive sessions on an SMDC compute node, [`run
 #### Example Usage:
 ```bash
 # Local workstation batch extraction with DIA enabled
-bash trexs-pipeline/run_batch_local.sh \
-    -f trexs-pipeline/batches/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh \
+    -f trexs-pipe/batches/targets_pid01055_sca02_batch0001.txt \
     -j 8 \
     --cutout-workers 8 \
     -p 1055 \
@@ -211,8 +211,8 @@ bash trexs-pipeline/run_batch_local.sh \
     --do-dia
 
 # SMDC compute node (MAST L2 streaming + /home inputs + /data outputs + S3 tarball push)
-bash trexs-pipeline/run_batch_local.sh --smdc \
-    -f /home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh --smdc \
+    -f /home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch0001.txt \
     --catalog /home/jimartin/romcom/pid01055/catalogs/MATCHUP.MASTER.XYM \
     -p 1055 \
     -d 2 \
@@ -223,13 +223,13 @@ bash trexs-pipeline/run_batch_local.sh --smdc \
     --push-s3
 
 # Package and push an already-completed SMDC batch to the S3 mount without re-running Python
-bash trexs-pipeline/run_batch_local.sh --smdc \
-    -f /home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh --smdc \
+    -f /home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch0001.txt \
     --push-only
 
 # Quick test limited to 5 exposures and 10 targets
-bash trexs-pipeline/run_batch_local.sh \
-    -f trexs-pipeline/batches/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh \
+    -f trexs-pipe/batches/targets_pid01055_sca02_batch0001.txt \
     -j 4 \
     --cutout-workers 4 \
     --max-files 5 \
@@ -291,8 +291,8 @@ Instead of a local `photutils` FITS ePSF, you can pass `--epsf crds` to fetch th
 
 ```bash
 # Batch extraction using Roman CRDS ePSF
-bash trexs-pipeline/run_batch_local.sh \
-    -f trexs-pipeline/batches/targets_pid01055_sca02_batch0001.txt \
+bash trexs-pipe/run_batch_local.sh \
+    -f trexs-pipe/batches/targets_pid01055_sca02_batch0001.txt \
     -p 1055 -d 2 -b F146 \
     --epsf crds \
     -j 8 --do-dia
@@ -329,12 +329,12 @@ Use [`run_pipeline_slurm.sh`](run_pipeline_slurm.sh) to submit a single batch fi
 #### Submitting a Slurm Job or Array:
 Run a single batch job:
 ```bash
-sbatch trexs-pipeline/run_pipeline_slurm.sh /home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch0001.txt
+sbatch trexs-pipe/run_pipeline_slurm.sh /home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch0001.txt
 ```
 
 Submit the full 253-batch Slurm array (15 concurrent jobs on `mem-lg`):
 ```bash
-sbatch trexs-pipeline/run_pipeline_slurm_array.sh
+sbatch trexs-pipe/run_pipeline_slurm_array.sh
 ```
 
 ---
@@ -346,7 +346,7 @@ After extraction finishes, run [`process_lightcurve_summary.py`](process_lightcu
 - `romcom_pid<PID:05d>_sca<SCA:02d>_dx_dy_time.npz`
 
 ```bash
-python trexs-pipeline/process_lightcurve_summary.py --pid 1055 --sca 2 --workers 16
+python trexs-pipe/process_lightcurve_summary.py --pid 1055 --sca 2 --workers 16
 ```
 
 ---
@@ -355,13 +355,13 @@ python trexs-pipeline/process_lightcurve_summary.py --pid 1055 --sca 2 --workers
 
 ```bash
 # 1. Generate a 5-target test batch
-python trexs-pipeline/generate_target_list.py \
+python trexs-pipe/generate_target_list.py \
     --pid 1055 --sca 2 \
     --max-targets 5 --plot-prob 0.4 \
     --batch --output-dir /tmp/test_batches
 
 # 2. Run local batch extraction limited to 10 exposures with DIA enabled
-bash trexs-pipeline/run_batch_local.sh \
+bash trexs-pipe/run_batch_local.sh \
     -f /tmp/test_batches/targets_pid01055_sca02_batch0001.txt \
     -j 2 --cutout-workers 2 --max-files 10 \
     --data-dir /Users/jimartin/Work/ROMAN/data/romcom \

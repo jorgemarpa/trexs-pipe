@@ -132,10 +132,10 @@ Options:
 
 Examples:
   # Local machine:
-  $(basename "$0") -f trexs-pipeline/batches/targets_pid01055_sca02_batch0001.txt -j 8 --do-dia
+  $(basename "$0") -f trexs-pipe/batches/targets_pid01055_sca02_batch0001.txt -j 8 --do-dia
 
   # SMDC compute node (extract + package + push tarballs to S3 mount):
-  $(basename "$0") --smdc -f /home/jimartin/trexs/trexs-pipeline/pid01055-1/targets_pid01055_sca02_batch0001.txt -j 32 --cutout-workers 16 --do-dia --push-s3
+  $(basename "$0") --smdc -f /home/jimartin/trexs/trexs-pipe/pid01055-1/targets_pid01055_sca02_batch0001.txt -j 32 --cutout-workers 16 --do-dia --push-s3
 EOF
     exit "${1:-0}"
 }

@@ -7,8 +7,8 @@
 # on the mem-lg partition, delegating each task to run_pipeline_slurm.sh.
 #
 # Usage:
-#   sbatch trexs-pipeline/run_pipeline_slurm_array.sh [extra run_batch_local.sh options]
-#   BATCH_DIR=/path/to/batches sbatch --array=1-253%30 trexs-pipeline/run_pipeline_slurm_array.sh
+#   sbatch trexs-pipe/run_pipeline_slurm_array.sh [extra run_batch_local.sh options]
+#   BATCH_DIR=/path/to/batches sbatch --array=1-253%30 trexs-pipe/run_pipeline_slurm_array.sh
 # ==============================================================================
 
 #SBATCH --nodes=1
@@ -31,7 +31,7 @@ CLEAN_PID="$(echo "$PID" | sed 's/^0*//')"
 PID_5="$(printf "%05d" "$CLEAN_PID")"
 SCA_2="$(printf "%02d" "$DETECTOR")"
 
-BATCH_DIR="${BATCH_DIR:-/home/jimartin/trexs/trexs-pipeline/pid${PID_5}-1}"
+BATCH_DIR="${BATCH_DIR:-/home/jimartin/trexs/trexs-pipe/pid${PID_5}-1}"
 TASK_ID="${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID is not set (submit via sbatch)}"
 BATCH_NUM="$(printf "%04d" "$((10#$TASK_ID))")"
 TARGETS_FILE="${BATCH_DIR}/targets_pid${PID_5}_sca${SCA_2}_batch${BATCH_NUM}.txt"
@@ -44,8 +44,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN_SLURM_SCRIPT="${SCRIPT_DIR}/run_pipeline_slurm.sh"
 if [ -n "${SLURM_SUBMIT_DIR:-}" ]; then
-    if [ -f "${SLURM_SUBMIT_DIR}/trexs-pipeline/run_pipeline_slurm.sh" ]; then
-        RUN_SLURM_SCRIPT="${SLURM_SUBMIT_DIR}/trexs-pipeline/run_pipeline_slurm.sh"
+    if [ -f "${SLURM_SUBMIT_DIR}/trexs-pipe/run_pipeline_slurm.sh" ]; then
+        RUN_SLURM_SCRIPT="${SLURM_SUBMIT_DIR}/trexs-pipe/run_pipeline_slurm.sh"
     elif [ -f "${SLURM_SUBMIT_DIR}/run_pipeline_slurm.sh" ]; then
         RUN_SLURM_SCRIPT="${SLURM_SUBMIT_DIR}/run_pipeline_slurm.sh"
     fi

@@ -6,7 +6,7 @@ Extract and aggregate summary metrics, photometry, flags, and dx/dy shifts
 from Roman Commissioning light curves for a specified PID and SCA detector.
 
 Saves summary parquet catalog and dx/dy time series npz into:
-    trexs-pipeline/data/extraction/
+    trexs-pipe/data/extraction/
 Filenames:
     romcom_pid{pid:05d}_sca{sca:02d}_lcs_summary.parquet
     romcom_pid{pid:05d}_sca{sca:02d}_dx_dy_time.npz
