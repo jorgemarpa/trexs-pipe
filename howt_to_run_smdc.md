@@ -171,11 +171,12 @@ python trexs-pipe/generate_target_list.py \
     --batch \
     --batch-size "${BATCH_SIZE}" \
     --output-dir "${PID_DIR}/batches" \
+    --cutout-size flexible \
     --safe-margin 25 \
     --plot-prob 0.002
 ```
 
-*(Optional: add `--mag-min 18 --mag-max 21 --random-sample` to sample a specific AB magnitude range.)*
+*(Optional: `--cutout-size flexible` is the default — assigning `45` px for `<18.5` mag, `35` px for `18.5–20.5` mag, and `25` px for `>=20.5` mag — or pass an integer such as `--cutout-size 35` for a fixed size across all targets. Add `--mag-min 18 --mag-max 21 --random-sample` to sample a specific AB magnitude range.)*
 
 Count the generated batches:
 ```bash

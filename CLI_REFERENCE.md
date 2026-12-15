@@ -43,7 +43,7 @@ python trexs-pipe/precompute_products_l2.py \
 ## 2. `generate_target_list.py`
 
 ### Purpose
-Loads a source catalog (`MATCHUP.MASTER.XYM` by default, CSV, Parquet, or remote MAST L4 via `--l4`) using `roman_lcs.catalog.load_catalog`, evaluates the active WFI detector footprint via reference exposure GWCS, optionally filters by AB magnitude range (`--mag-min` / `--mag-max`), assigns dynamic cutout dimensions ($31 \times 31$ px for bright stars below `--bright-mag`, $25 \times 25$ px otherwise), and exports either a single target list or chunked batch files (`# ra dec cutout_size plot_flag target_id`).
+Loads a source catalog (`MATCHUP.MASTER.XYM` by default, CSV, Parquet, or remote MAST L4 via `--l4`) using `roman_lcs.catalog.load_catalog`, evaluates the active WFI detector footprint via reference exposure GWCS, optionally filters by AB magnitude range (`--mag-min` / `--mag-max`), assigns cutout dimensions (`--cutout-size`: `flexible` by default for $<18.5 \to 45$, $18.5\text{–}20.5 \to 35$, $\ge 20.5 \to 25$ px, or a fixed integer), and exports either a single target list or chunked batch files (`# ra dec cutout_size plot_flag target_id`).
 
 ### Arguments
 
@@ -65,9 +65,7 @@ Loads a source catalog (`MATCHUP.MASTER.XYM` by default, CSV, Parquet, or remote
 | `--safe-margin, --edge-buffer N` | Safe margin in pixels from detector edges (`0` to disable) | `25` |
 | `--border-only` / `--no-border-only` | Select only stars inside `0 <= x,y < det_shape` within `--safe-margin` | `false` |
 | `--keyword STR` | Extra tag inserted into output filenames (e.g., `mag18_21`) | `None` |
-| `--bright-mag FLOAT` | AB magnitude threshold below which stars get `--bright-size` | `18.0` |
-| `--bright-size N` | Cutout size in pixels for bright stars (`mag < bright_mag`) | `31` |
-| `--default-size N` | Cutout size in pixels for fainter stars | `25` |
+| `--cutout-size VAL` | Cutout size in pixels: `flexible` (`<18.5` → `45`, `18.5–20.5` → `35`, `>=20.5` → `25`) or a fixed integer for all targets | `flexible` |
 | `--n-plots N` | Exact number of random diagnostic stars (`plot_flag=1`) in full mode | `100` |
 | `--plot-prob FLOAT` | Bernoulli probability for `plot_flag=1` (batch mode) | `0.001` |
 | `--seed N` | Random seed for reproducible plot and target sampling | `42` |
